@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Eggs Up Grill – Share Your Experience</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fredoka+One&display=swap" rel="stylesheet" />
+  <style>
+    /* ─── Brand Tokens ─────────────────────────────────────────────── */
+    :root {
+      --red:        #C8202F;
+      --red-dark:   #a51823;
+      --red-light:  #f5e8e9;
+      --yellow:     #F7C948;
+      --yellow-dark:#e0ae20;
+      --yellow-light:#fffbe8;
+      --white:      #ffffff;
+      --off-white:  #fdf8f2;
+      --gray-light: #f4f4f4;
+      --gray:       #888;
+      --text:       #2b2b2b;
+      --shadow:     0 8px 40px rgba(0,0,0,0.13);
+      --shadow-sm:  0 2px 12px rgba(0,0,0,0.08);
+      --radius:     20px;
+      --radius-sm:  12px;
+      --transition: 0.38s cubic-bezier(0.4,0,0.2,1);
+    }
+
+    /* ─── Reset & Base ─────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--off-white);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      background-image:
+        radial-gradient(circle at 15% 20%, rgba(247,201,72,0.18) 0%, transparent 50%),
+        radial-gradient(circle at 85% 80%, rgba(200,32,47,0.10) 0%, transparent 50%);
+    }
+
+    /* ─── Widget Shell ─────────────────────────────────────────────── */
+    .widget {
+      background: var(--white);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      width: 100%;
+      max-width: 460px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* ─── Header Band ──────────────────────────────────────────────── */
+    .widget-header {
+      background: var(--red);
+      padding: 28px 32px 24px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .widget-header::before {
+      content: '';
+      position: absolute;
+      bottom: -20px; left: 50%;
+      transform: translateX(-50%);
+      width: 120%;
+      height: 40px;
+      background: var(--white);
+      border-radius: 50%;
+    }
+    .brand-icon {
+      font-size: 42px;
+      line-height: 1;
+      margin-bottom: 6px;
+      display: block;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
+    }
+    .brand-name {
+      font-family: 'Fredoka One', cursive;
+      color: var(--white);
+      font-size: 1.55rem;
+      letter-spacing: 0.5px;
+      line-height: 1.1;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
+    .brand-tagline {
+      color: var(--yellow);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-top: 3px;
+    }
+
+    /* ─── Screen Container ─────────────────────────────────────────── */
+    .screens {
+      position: relative;
+      min-height: 290px;
+    }
+    .screen {
+      position: absolute;
+      inset: 0;
+      padding: 40px 32px 32px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: opacity var(--transition), transform var(--transition);
+    }
+    .screen.active {
+      opacity: 1;
+      pointer-events: all;
+      transform: translateY(0);
+      position: relative;
+    }
+
+    /* ─── Screen 1 – Star Rating ───────────────────────────────────── */
+    .screen-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--text);
+      text-align: center;
+      margin-bottom: 6px;
+    }
+    .screen-sub {
+      font-size: 0.88rem;
+      color: var(--gray);
+      text-align: center;
+      margin-bottom: 28px;
+      font-weight: 600;
+    }
+
+    .stars {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 28px;
+    }
+    .star {
+      font-size: 44px;
+      cursor: pointer;
+      color: #ddd;
+      transition: color 0.18s, transform 0.18s;
+      line-height: 1;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .star:hover,
+    .star.hovered,
+    .star.selected {
+      color: var(--yellow);
+    }
+    .star.selected {
+      transform: scale(1.15);
+    }
+    .star:hover { transform: scale(1.2); }
+
+    .rating-label {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--red);
+      height: 22px;
+      text-align: center;
+      transition: opacity 0.2s;
+      margin-bottom: 20px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 14px 32px;
+      border: none;
+      border-radius: 50px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background var(--transition), transform 0.15s, box-shadow 0.15s;
+      text-decoration: none;
+      letter-spacing: 0.2px;
+      white-space: nowrap;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-red {
+      background: var(--red);
+      color: var(--white);
+      box-shadow: 0 4px 16px rgba(200,32,47,0.30);
+    }
+    .btn-red:hover { background: var(--red-dark); box-shadow: 0 6px 20px rgba(200,32,47,0.40); }
+    .btn-yellow {
+      background: var(--yellow);
+      color: var(--text);
+      box-shadow: 0 4px 16px rgba(247,201,72,0.40);
+    }
+    .btn-yellow:hover { background: var(--yellow-dark); box-shadow: 0 6px 20px rgba(247,201,72,0.50); }
+    .btn:disabled {
+      background: #e0e0e0;
+      color: #aaa;
+      box-shadow: none;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* ─── Screen 2 – Thank You / Google ───────────────────────────── */
+    .thank-icon {
+      font-size: 62px;
+      margin-bottom: 12px;
+      animation: pop 0.5s cubic-bezier(0.34,1.56,0.64,1) forwards;
+    }
+    @keyframes pop {
+      from { transform: scale(0.5); opacity: 0; }
+      to   { transform: scale(1);   opacity: 1; }
+    }
+    .thank-title {
+      font-family: 'Fredoka One', cursive;
+      font-size: 1.8rem;
+      color: var(--red);
+      text-align: center;
+      margin-bottom: 8px;
+    }
+    .thank-msg {
+      font-size: 0.92rem;
+      color: var(--gray);
+      text-align: center;
+      font-weight: 600;
+      margin-bottom: 28px;
+      line-height: 1.5;
+    }
+    .google-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 28px;
+      background: var(--yellow);
+      color: var(--text);
+      border-radius: 50px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 1rem;
+      font-weight: 800;
+      text-decoration: none;
+      box-shadow: 0 4px 16px rgba(247,201,72,0.40);
+      transition: background var(--transition), transform 0.15s, box-shadow 0.15s;
+    }
+    .google-btn:hover { background: var(--yellow-dark); transform: translateY(-1px); box-shadow: 0 6px 22px rgba(247,201,72,0.50); }
+    .google-btn:active { transform: scale(0.97); }
+    .google-logo {
+      width: 22px; height: 22px; flex-shrink: 0;
+    }
+
+    /* ─── Screen 3 – Private Feedback Form ────────────────────────── */
+    .form-note {
+      background: var(--red-light);
+      border-left: 3px solid var(--red);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 0.82rem;
+      color: var(--red-dark);
+      font-weight: 700;
+      margin-bottom: 20px;
+      text-align: left;
+      width: 100%;
+    }
+    .form-group {
+      width: 100%;
+      margin-bottom: 14px;
+    }
+    .form-group label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 5px;
+      letter-spacing: 0.3px;
+    }
+    .form-group input,
+    .form-group textarea {
+      width: 100%;
+      padding: 11px 14px;
+      border: 2px solid #e8e8e8;
+      border-radius: var(--radius-sm);
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.92rem;
+      color: var(--text);
+      background: var(--gray-light);
+      transition: border-color 0.2s, background 0.2s;
+      outline: none;
+      resize: none;
+    }
+    .form-group input:focus,
+    .form-group textarea:focus {
+      border-color: var(--red);
+      background: var(--white);
+    }
+    .form-group textarea { height: 90px; line-height: 1.5; }
+
+    .form-row {
+      display: flex;
+      gap: 12px;
+      width: 100%;
+    }
+    .form-row .form-group { flex: 1; }
+
+    .form-status {
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-align: center;
+      min-height: 20px;
+      margin-top: 8px;
+      transition: opacity 0.3s;
+    }
+    .form-status.success { color: #2e7d32; }
+    .form-status.error   { color: var(--red); }
+
+    /* ─── Footer ───────────────────────────────────────────────────── */
+    .widget-footer {
+      text-align: center;
+      padding: 12px 32px 20px;
+      font-size: 0.75rem;
+      color: #bbb;
+      font-weight: 600;
+      border-top: 1px solid #f0f0f0;
+    }
+
+    /* ─── Spinner ──────────────────────────────────────────────────── */
+    .spinner {
+      display: inline-block;
+      width: 18px; height: 18px;
+      border: 3px solid rgba(255,255,255,0.4);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ─── Responsive ───────────────────────────────────────────────── */
+    @media (max-width: 480px) {
+      .widget-header { padding: 22px 20px 20px; }
+      .screen { padding: 36px 20px 28px; }
+      .star { font-size: 38px; }
+      .form-row { flex-direction: column; gap: 0; }
+      .widget-footer { padding: 10px 20px 16px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="widget" role="main">
+
+  <div class="widget-header">
+    <span class="brand-icon" aria-hidden="true">🍳</span>
+    <div class="brand-name">Eggs Up Grill</div>
+    <div class="brand-tagline">Neighbors Serving Neighbors</div>
+  </div>
+
+  <form id="feedback-form" action="https://formspree.io/f/xaqljzaw" method="POST">
+    
+    <input type="hidden" name="star_rating" id="hidden-rating" value="0">
+    <input type="hidden" name="page_url" id="hidden-url" value="">
+
+    <div class="screens">
+
+      <div class="screen active" id="screen-rating">
+        <p class="screen-title">How Was Your Visit?</p>
+        <p class="screen-sub">Tap a star to rate your experience</p>
+
+        <div class="stars" id="stars" role="group" aria-label="Star rating">
+          <span class="star" data-value="1" role="button" tabindex="0" aria-label="1 star">★</span>
+          <span class="star" data-value="2" role="button" tabindex="0" aria-label="2 stars">★</span>
+          <span class="star" data-value="3" role="button" tabindex="0" aria-label="3 stars">★</span>
+          <span class="star" data-value="4" role="button" tabindex="0" aria-label="4 stars">★</span>
+          <span class="star" data-value="5" role="button" tabindex="0" aria-label="5 stars">★</span>
+        </div>
+
+        <div class="rating-label" id="rating-label" aria-live="polite">&nbsp;</div>
+
+        <button type="button" class="btn btn-red" id="btn-submit-rating" disabled>
+          Continue
+        </button>
+      </div>
+
+      <div class="screen" id="screen-thankyou">
+        <div class="thank-icon" aria-hidden="true">🌟</div>
+        <div class="thank-title">You Made Our Day!</div>
+        <p class="thank-msg">
+          We're so glad you had a great experience.<br>
+          Would you mind sharing it on Google?<br>
+          It means the world to our team!
+        </p>
+        <a class="google-btn" href="https://reviewthis.biz/fe1774d2" onclick="window.open('https://reviewthis.biz/fe1774d2', '_blank', 'noopener,noreferrer'); return false;" >
+          <svg class="google-logo" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path fill="#EA4335" d="M24 9.5c3.2 0 5.9 1.1 8.1 2.9l6-6C34.5 3.1 29.6 1 24 1 14.9 1 7.2 6.4 3.7 14.1l7 5.4C12.5 13.3 17.8 9.5 24 9.5z"/>
+            <path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h12.7c-.6 3-2.3 5.5-4.8 7.2l7.4 5.7C43.6 37.5 46.5 31.4 46.5 24.5z"/>
+            <path fill="#FBBC05" d="M10.7 28.5c-.5-1.5-.8-3.2-.8-4.9s.3-3.4.8-4.9L3.7 14.1C1.8 17.6 1 21.2 1 24.6c0 3.4.8 6.7 2.3 9.6l7-5.7z"/>
+            <path fill="#34A853" d="M24 47c5.4 0 10-1.8 13.3-4.9l-7.4-5.7c-1.8 1.2-4.2 1.9-6.9 1.9-6.2 0-11.5-3.8-13.3-9.2l-7 5.4C7.2 41.6 14.9 47 24 47z"/>
+          </svg>
+          Post a Review on Google
+        </a>
+      </div>
+
+      <div class="screen" id="screen-feedback">
+        <p class="screen-title">We're Sorry to Hear That</p>
+        <div class="form-note">
+          🔒 Your feedback is private and goes directly to our management team.
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="f-name">Your Name</label>
+            <input type="text" id="f-name" name="from_name" placeholder="Jane Smith" autocomplete="name" />
+          </div>
+          <div class="form-group">
+            <label for="f-email">Email Address</label>
+            <input type="email" id="f-email" name="reply_to" placeholder="you@email.com" autocomplete="email" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="f-message">Tell Us What Happened</label>
+          <textarea id="f-message" name="message" placeholder="Please share any details so we can make it right…"></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-red" id="btn-send" style="width:100%">
+          Send Feedback
+        </button>
+
+        <p class="form-status" id="form-status" aria-live="polite"></p>
+      </div>
+
+    </div></form> 
+
+  <div class="widget-footer">
+    © Eggs Up Grill &nbsp;·&nbsp; Thank you for being our neighbor ☀️
+  </div>
+
+</div><script>
+  /* ── State ────────────────────────────────────────────────── */
+  let selectedRating = 0;
+
+  /* ── DOM Refs ─────────────────────────────────────────────── */
+  const feedbackForm  = document.getElementById("feedback-form");
+  const stars         = document.querySelectorAll(".star");
+  const ratingLabel   = document.getElementById("rating-label");
+  const btnSubmit     = document.getElementById("btn-submit-rating");
+  const screenRating  = document.getElementById("screen-rating");
+  const screenThanks  = document.getElementById("screen-thankyou");
+  const screenFeedback= document.getElementById("screen-feedback");
+  const btnSend       = document.getElementById("btn-send");
+  const formStatus    = document.getElementById("form-status");
+  const hiddenRating  = document.getElementById("hidden-rating");
+  const hiddenUrl     = document.getElementById("hidden-url");
+
+  const LABELS = ["", "Poor 😕", "Fair 😐", "Okay 😊", "Great 😄", "Amazing! 🌟"];
+
+  // تثبيت رابط الصفحة الحالية تلقائياً في الحقل المخفي
+  hiddenUrl.value = window.location.href;
+
+  /* ── Star Interaction ─────────────────────────────────────── */
+  function highlightStars(n) {
+    stars.forEach((s, i) => {
+      s.classList.toggle("hovered", i < n);
+    });
+  }
+  function lockStars(n) {
+    stars.forEach((s, i) => {
+      s.classList.remove("hovered");
+      s.classList.toggle("selected", i < n);
+    });
+  }
+
+  stars.forEach((star) => {
+    const val = parseInt(star.dataset.value, 10);
+
+    star.addEventListener("mouseenter", () => highlightStars(val));
+    star.addEventListener("mouseleave", () => highlightStars(selectedRating));
+
+    star.addEventListener("click",   () => selectRating(val));
+  });
+
+  function selectRating(val) {
+    selectedRating = val;
+    hiddenRating.value = val + " / 5 Stars"; // يرمي القيمة للفورم
+    lockStars(val);
+    ratingLabel.textContent = LABELS[val];
+    btnSubmit.disabled = false;
+  }
+
+  /* ── Transition Helper ────────────────────────────────────── */
+  function showScreen(outEl, inEl) {
+    outEl.classList.remove("active");
+    requestAnimationFrame(() => {
+      setTimeout(() => inEl.classList.add("active"), 30);
+    });
+  }
+
+  /* ── Screen 1 → Route ─────────────────────────────────────── */
+  btnSubmit.addEventListener("click", () => {
+    if (!selectedRating) return;
+    if (selectedRating >= 4) {
+      showScreen(screenRating, screenThanks);
+    } else {
+      showScreen(screenRating, screenFeedback);
+    }
+  });
+
+  /* ── إرسال البيانات لـ Formspree عبر الـ Fetch ─────────────────── */
+  feedbackForm.addEventListener("submit", async (event) => {
+    event.preventDefault(); // يمنع عمل الـ Reload للصفحة
+
+    const name    = document.getElementById("f-name").value.trim();
+    const email   = document.getElementById("f-email").value.trim();
+    const message = document.getElementById("f-message").value.trim();
+
+    /* التحقق الأساسي من البيانات */
+    if (!name || !email || !message) {
+      setStatus("Please fill in all fields.", "error");
+      return;
+    }
+
+    /* حالة جاري التحميل */
+    btnSend.disabled = true;
+    btnSend.innerHTML = '<span class="spinner"></span> Sending…';
+    setStatus("", "");
+
+    // تجميع كل داتا الـ Form
+    const formData = new FormData(feedbackForm);
+
+    try {
+      const response = await fetch(feedbackForm.action, {
+        method: feedbackForm.method,
+        body: formData,
+        headers: {
+            'Accept': 'application/json'
+        }
+      });
+
+      if (response.ok) {
+        btnSend.innerHTML = "✓ Sent!";
+        setStatus("Thank you! Your feedback has been sent directly to management.", "success");
+        // تصفية الفورم
+        feedbackForm.reset();
+      } else {
+        throw new Error("Formspree response error");
+      }
+
+    } catch (err) {
+      console.error("Formspree error:", err);
+      btnSend.disabled = false;
+      btnSend.innerHTML = "Send Feedback";
+      setStatus("Oops! Something went wrong. Please try again.", "error");
+    }
+  });
+
+  function setStatus(msg, type) {
+    formStatus.textContent = msg;
+    formStatus.className   = "form-status " + type;
+  }
+</script>
+</body>
+</html>
